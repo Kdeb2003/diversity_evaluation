@@ -8,7 +8,7 @@ import torch
 from datasets import load_from_disk, Dataset
 from matplotlib import pyplot as plt
 from scipy.stats import wasserstein_distance, normaltest
-from lexical_diversity import lex_div as ld
+from diversity_in_poetry_generation.analysis import lexical_div as ld
 import difflib
 
 # Topic model
@@ -338,17 +338,17 @@ class PoetryEvaluator:
     # ---------------------------
     # Unified Call
     # ---------------------------
-def evaluate_poems(self, poems):
-    dataset = self.poems_to_dataset(poems)
-    tmp_path = os.path.join(self.save_dir, "tmp_sample")
-    dataset.save_to_disk(tmp_path)
+    def evaluate_poems(self, poems):
+        dataset = self.poems_to_dataset(poems)
+        tmp_path = os.path.join(self.save_dir, "tmp_sample")
+        dataset.save_to_disk(tmp_path)
 
-    results = {
-        "length": self.evaluate_length(tmp_path),
-        "lexical": self.evaluate_lexical(tmp_path),
-        "topic": self.evaluate_topic(tmp_path),
-        "semantic": self.evaluate_semantic(tmp_path),
-        "memorization": self.evaluate_memorization(tmp_path),
-    }
+        results = {
+            "length": self.evaluate_length(tmp_path),
+            "lexical": self.evaluate_lexical(tmp_path),
+            "topic": self.evaluate_topic(tmp_path),
+            "semantic": self.evaluate_semantic(tmp_path),
+            "memorization": self.evaluate_memorization(tmp_path),
+        }
 
-    return results
+        return results

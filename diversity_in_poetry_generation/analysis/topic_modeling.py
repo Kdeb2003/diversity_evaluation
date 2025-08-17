@@ -204,7 +204,7 @@ if __name__ == '__main__':
     
     with open(current_path + "/stop_de", "rb") as f:
         stop_de = pickle.load(f)
-    
+
     if args.save_path:
         if not os.path.exists(args.save_path):
             os.makedirs(args.save_path)
