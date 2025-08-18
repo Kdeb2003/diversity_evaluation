@@ -28,7 +28,7 @@ def tokenize(quatrains):
     tokens = []
     flat = flatten_list(quatrains.map(join)['text'])
     for quatrain in flat:
-        tokens.append(ld.flemmatize(quatrain))
+        tokens.append(quatrain.split())
     # returns tokenized sentences
     return tokens
 

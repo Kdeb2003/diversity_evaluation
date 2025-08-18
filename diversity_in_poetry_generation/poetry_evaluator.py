@@ -8,7 +8,7 @@ import torch
 from datasets import load_from_disk, Dataset
 from matplotlib import pyplot as plt
 from scipy.stats import wasserstein_distance, normaltest
-from diversity_in_poetry_generation.analysis import lexical_div as ld
+from lexical_diversity import lex_div as lex
 import difflib
 
 # Topic model
@@ -20,6 +20,8 @@ import pyLDAvis.gensim_models
 
 # Semantic similarity
 from sentence_transformers import SentenceTransformer, util
+import shutil 
+import datetime
 
 
 # ---------------------------
@@ -129,13 +131,14 @@ class PoetryEvaluator:
         tokens = []
         flat = flatten_list(quatrains.map(join)['text'])
         for quatrain in flat:
-            tokens.append(ld.flemmatize(quatrain))
+            tokens.append(quatrain.split())   # ✅ just split into words
         return tokens
+
 
     def _averaged_ttr(self, sentence_tokens):
         ttr = 0
         for sentence in sentence_tokens:
-            ttr += ld.ttr(sentence)
+            ttr += lex.ttr(sentence)
         return ttr / len(sentence_tokens)
 
     def evaluate_lexical(self, sample_path):
@@ -144,9 +147,9 @@ class PoetryEvaluator:
         tokens = flatten_list(sentence_tokens)
 
         avg_ttr = self._averaged_ttr(sentence_tokens)
-        mattr = ld.mattr(tokens, window_length=35)
-        mtld = ld.mtld(tokens)
-        hdd = ld.hdd(tokens)
+        mattr = lex.mattr(tokens, window_length=35)
+        mtld = lex.mtld(tokens)
+        hdd = lex.hdd(tokens)
 
         results = {
             "averaged_ttr": float(avg_ttr),
@@ -332,15 +335,17 @@ class PoetryEvaluator:
     # ---------------------------
     # Meter & Rhyme (later)
     # ---------------------------
-    def evaluate_meter_rhyme(self, sample_path):
-        raise NotImplementedError
-
-    # ---------------------------
-    # Unified Call
-    # ---------------------------
     def evaluate_poems(self, poems):
         dataset = self.poems_to_dataset(poems)
-        tmp_path = os.path.join(self.save_dir, "tmp_sample")
+
+        # ✅ Use a unique temp folder name each run
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        tmp_path = os.path.join(self.save_dir, f"tmp_sample_{timestamp}")
+
+        # ✅ Ensure any leftover path with same name is removed
+        if os.path.exists(tmp_path):
+            shutil.rmtree(tmp_path)
+        
         dataset.save_to_disk(tmp_path)
 
         results = {
